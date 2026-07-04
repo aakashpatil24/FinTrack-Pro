@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FinTrack Pro — Personal Finance Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <!-- =============================================
+       AUTH SCREEN
+  ============================================= -->
+    <div id="auth-screen">
+      <div class="auth-bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+      </div>
+
+      <div class="auth-container">
+        <!-- Logo -->
+        <div class="auth-logo">
+          <span class="auth-logo-icon">💰</span>
+          <h1>FinTrack <span>Pro</span></h1>
+          <p>Smart personal finance — right in your browser</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-tab="login">Sign In</button>
+          <button class="auth-tab" data-tab="register">Create Account</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form active" novalidate>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <div class="input-icon-wrap">
+              <span class="input-prefix-icon">📧</span>
+              <input
+                type="email"
+                id="login-email"
+                class="form-input has-icon"
+                placeholder="you@example.com"
+                autocomplete="email"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="input-icon-wrap">
+              <span class="input-prefix-icon">🔒</span>
+              <input
+                type="password"
+                id="login-password"
+                class="form-input has-icon"
+                placeholder="Your password"
+                autocomplete="current-password"
+              />
+            </div>
+          </div>
+          <div id="login-error" class="alert alert-error hidden"></div>
+          <button type="submit" class="btn-primary btn-full btn-lg">
+            Sign In to FinTrack Pro →
+          </button>
+          <p class="auth-footer-text">
+            Don't have an account?
+            <button type="button" class="link-btn" data-switch-tab="register">
+              Register here
+            </button>
+          </p>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="auth-form" novalidate>
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <div class="input-icon-wrap">
+              <span class="input-prefix-icon">👤</span>
+              <input
+                type="text"
+                id="reg-name"
+                class="form-input has-icon"
+                placeholder="Your display name"
+                autocomplete="name"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <div class="input-icon-wrap">
+              <span class="input-prefix-icon">📧</span>
+              <input
+                type="email"
+                id="reg-email"
+                class="form-input has-icon"
+                placeholder="you@example.com"
+                autocomplete="email"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label"
+              >Password
+              <span class="label-hint">(min 6 characters)</span>
+            </label>
+            <div class="input-icon-wrap">
+              <span class="input-prefix-icon">🔒</span>
+              <input
+                type="password"
+                id="reg-password"
+                class="form-input has-icon"
+                placeholder="Create a strong password"
+                autocomplete="new-password"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Default Currency</label>
+            <div class="input-icon-wrap">
+              <span class="input-prefix-icon">💱</span>
+              <select
+                id="reg-currency"
+                class="form-input has-icon currency-select"
+              >
+                <!-- Populated by JS -->
+              </select>
+            </div>
+          </div>
+          <div id="register-error" class="alert alert-error hidden"></div>
+          <div id="register-success" class="alert alert-success hidden"></div>
+          <button type="submit" class="btn-primary btn-full btn-lg">
+            Create My Account →
+          </button>
+          <p class="auth-footer-text">
+            Already have an account?
+            <button type="button" class="link-btn" data-switch-tab="login">
+              Sign in
+            </button>
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <!-- =============================================
+       MAIN APP (hidden until logged in)
+  ============================================= -->
+    <div id="app" class="hidden">
+      <!-- NAVBAR -->
+      <nav class="navbar">
+        <div class="navbar-logo">
+          <span class="logo-icon">💰</span>
+          <span class="logo-text">FinTrack <strong>Pro</strong></span>
+        </div>
+
+        <div class="navbar-nav">
+          <button class="nav-link active" data-page="dashboard">
+            <span class="nav-icon">📊</span>
+            <span class="nav-text">Dashboard</span>
+            <span id="nav-badge" class="nav-badge hidden">0</span>
+          </button>
+          <button class="nav-link" data-page="monthly">
+            <span class="nav-icon">📅</span>
+            <span class="nav-text">Monthly</span>
+          </button>
+          <button class="nav-link" data-page="settings">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-text">Settings</span>
+          </button>
+        </div>
+
+        <div class="navbar-actions">
+          <button id="btn-add-transaction" class="btn-add-tx">
+            <span class="btn-add-tx-plus">+</span>
+            <span class="btn-add-tx-label">Add Transaction</span>
+          </button>
+          <div class="user-pill">
+            <span class="user-avatar">👤</span>
+            <span id="nav-username" class="user-name">User</span>
+            <button id="btn-logout" class="btn-logout-icon" title="Logout">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- MAIN CONTENT -->
+      <main class="main-content">
+        <!-- =================== DASHBOARD =================== -->
+        <section id="page-dashboard" class="page">
+          <div class="page-header">
+            <div>
+              <h2 id="welcome-msg">Welcome back! 👋</h2>
+              <p class="text-muted">Here's your financial overview</p>
+            </div>
+          </div>
+
+          <!-- Summary Cards -->
+          <div class="cards-grid">
+            <div class="stat-card">
+              <div class="stat-accent accent-primary"></div>
+              <div class="stat-icon-wrap icon-primary">💳</div>
+              <div class="stat-info">
+                <p class="stat-label">Current Balance</p>
+                <p id="stat-balance" class="stat-value">$0.00</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-accent accent-income"></div>
+              <div class="stat-icon-wrap icon-income">📈</div>
+              <div class="stat-info">
+                <p class="stat-label">Total Income</p>
+                <p id="stat-income" class="stat-value income-text">$0.00</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-accent accent-expense"></div>
+              <div class="stat-icon-wrap icon-expense">📉</div>
+              <div class="stat-info">
+                <p class="stat-label">Total Expense</p>
+                <p id="stat-expense" class="stat-value expense-text">$0.00</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-accent accent-warning"></div>
+              <div class="stat-icon-wrap icon-warning">🧾</div>
+              <div class="stat-info">
+                <p class="stat-label">Transactions</p>
+                <p id="stat-count" class="stat-value">0</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <h3 class="section-title">📊 Cash Flow Chart</h3>
+                <p class="text-muted small">Income vs expenses over time</p>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="cashflow-chart"></canvas>
+              <div id="chart-empty" class="chart-empty hidden">
+                <span class="chart-empty-icon">📊</span>
+                <p>Add your first transaction to see the cash flow chart</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transactions Table -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <h3 class="section-title">💸 Transactions</h3>
+            </div>
+            <div class="table-controls">
+              <div class="filter-group">
+                <button class="filter-btn active" data-filter="all">
+                  All Types
+                </button>
+                <button class="filter-btn" data-filter="income">
+                  📈 Income
+                </button>
+                <button class="filter-btn" data-filter="expense">
+                  📉 Expense
+                </button>
+              </div>
+              <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input
+                  type="text"
+                  id="search-input"
+                  class="search-input"
+                  placeholder="Search transactions..."
+                />
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="tx-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Type</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="transaction-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================== MONTHLY =================== -->
+        <section id="page-monthly" class="page hidden">
+          <div class="page-header">
+            <div>
+              <h2>📅 Monthly Summary</h2>
+              <p class="text-muted">Income and expenses grouped by month</p>
+            </div>
+          </div>
+          <div id="monthly-summary" class="monthly-grid">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- =================== SETTINGS =================== -->
+        <section id="page-settings" class="page hidden">
+          <div class="page-header">
+            <div>
+              <h2>⚙️ Settings</h2>
+              <p class="text-muted">Manage your profile and preferences</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <!-- Profile Card -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <span class="settings-icon">👤</span>
+                <div>
+                  <h3>Profile</h3>
+                  <p class="text-muted small">Update your display name</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Display Name</label>
+                <input
+                  type="text"
+                  id="settings-name"
+                  class="form-input"
+                  placeholder="Your name"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email</label>
+                <input
+                  type="text"
+                  id="settings-email"
+                  class="form-input input-readonly"
+                  readonly
+                />
+              </div>
+              <button id="btn-save-profile" class="btn-primary">
+                Save Profile
+              </button>
+            </div>
+
+            <!-- Currency Card -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <span class="settings-icon">💱</span>
+                <div>
+                  <h3>Currency</h3>
+                  <p class="text-muted small">Change display currency</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Select Currency</label>
+                <select
+                  id="settings-currency"
+                  class="form-input currency-select"
+                >
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+              <p class="text-muted small info-hint">
+                💡 Only changes the symbol — no transaction amounts are
+                modified.
+              </p>
+              <button id="btn-save-currency" class="btn-primary">
+                Apply Currency
+              </button>
+            </div>
+
+            <!-- Appearance Card -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <span class="settings-icon">🎨</span>
+                <div>
+                  <h3>Appearance</h3>
+                  <p class="text-muted small">Theme preference</p>
+                </div>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <p class="toggle-label">Dark Mode</p>
+                  <p class="text-muted small">Switch to the dark theme</p>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="dark-mode-toggle" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Export Card -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <span class="settings-icon">📤</span>
+                <div>
+                  <h3>Export Data</h3>
+                  <p class="text-muted small">Download your records</p>
+                </div>
+              </div>
+              <p class="text-muted small" style="margin-bottom: 1rem">
+                Export all transactions as a CSV file — opens in Excel or Google
+                Sheets.
+              </p>
+              <button id="btn-export-csv" class="btn-secondary">
+                📥 Download CSV
+              </button>
+            </div>
+
+            <!-- Spending Limits Card (full width) -->
+            <div class="settings-card settings-card-full">
+              <div class="settings-card-header">
+                <span class="settings-icon">🎯</span>
+                <div>
+                  <h3>Category Spending Limits</h3>
+                  <p class="text-muted small">
+                    Set a monthly limit per category — rows show ⚠️ when
+                    exceeded
+                  </p>
+                </div>
+              </div>
+              <div id="limits-container" class="limits-grid">
+                <!-- Populated by JS -->
+              </div>
+              <button
+                id="btn-save-limits"
+                class="btn-primary"
+                style="margin-top: 1.25rem"
+              >
+                Save Limits
+              </button>
+            </div>
+
+            <!-- Danger Zone Card (full width) -->
+            <div class="settings-card settings-card-full danger-card">
+              <div class="settings-card-header">
+                <span class="settings-icon">⚠️</span>
+                <div>
+                  <h3>Danger Zone</h3>
+                  <p class="text-muted small">
+                    Irreversible — please proceed carefully
+                  </p>
+                </div>
+              </div>
+              <p class="text-muted small" style="margin-bottom: 1rem">
+                Deletes all your transactions, chart data, and spending limits.
+                Your login account remains active.
+              </p>
+              <button id="btn-reset" class="btn-danger">
+                🗑️ Reset All My Data
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- =============================================
+       ADD TRANSACTION MODAL
+  ============================================= -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+      >
+        <div class="modal-header">
+          <h3 id="modal-title">➕ Add Transaction</h3>
+          <button id="modal-close" class="modal-close-btn" aria-label="Close">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="transaction-form" novalidate>
+            <!-- Type Toggle -->
+            <div class="form-group">
+              <label class="form-label">Transaction Type</label>
+              <div class="type-toggle">
+                <button
+                  type="button"
+                  class="type-btn active"
+                  data-type="income"
+                >
+                  📈 Income
+                </button>
+                <button type="button" class="type-btn" data-type="expense">
+                  📉 Expense
+                </button>
+              </div>
+              <input type="hidden" id="tx-type" value="income" />
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+              <label class="form-label" for="tx-description">Description</label>
+              <input
+                type="text"
+                id="tx-description"
+                class="form-input"
+                placeholder="e.g. Monthly salary, Coffee, Gym membership…"
+              />
+            </div>
+
+            <!-- Amount -->
+            <div class="form-group">
+              <label class="form-label" for="tx-amount">Amount</label>
+              <div class="amount-input-wrap">
+                <span id="modal-currency-symbol" class="amount-symbol">$</span>
+                <input
+                  type="number"
+                  id="tx-amount"
+                  class="form-input amount-field"
+                  placeholder="0.00"
+                  min="0.01"
+                  step="0.01"
+                />
+              </div>
+            </div>
+
+            <!-- Date -->
+            <div class="form-group">
+              <label class="form-label" for="tx-date">Date</label>
+              <input type="date" id="tx-date" class="form-input" />
+            </div>
+
+            <!-- Category -->
+            <div class="form-group">
+              <label class="form-label" for="tx-category">Category</label>
+              <select id="tx-category" class="form-input">
+                <option value="">— Select a Category —</option>
+                <option value="Food &amp; Dining">🍔 Food &amp; Dining</option>
+                <option value="Shopping">🛍️ Shopping</option>
+                <option value="Recharge &amp; Bills">
+                  📱 Recharge &amp; Bills
+                </option>
+                <option value="Petrol &amp; Auto">⛽ Petrol &amp; Auto</option>
+                <option value="Utilities">💡 Utilities</option>
+                <option value="Salary">💼 Salary</option>
+                <option value="Entertainment">🎬 Entertainment</option>
+                <option value="Other">📌 Other</option>
+              </select>
+            </div>
+
+            <!-- Recurring Toggle -->
+            <div class="form-group">
+              <div class="toggle-row">
+                <div>
+                  <p class="toggle-label">Mark as Recurring</p>
+                  <p class="text-muted small">Auto-repeat this every month</p>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="tx-recurring" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Error Message -->
+            <div id="tx-error" class="alert alert-error hidden"></div>
+
+            <!-- Actions -->
+            <div class="modal-actions">
+              <button type="button" id="modal-cancel" class="btn-secondary">
+                Cancel
+              </button>
+              <button type="submit" class="btn-primary">
+                💾 Save Transaction
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-logo">
+          <div class="c-logo">₹</div>
+        </div>
+        <div class="footer-text">
+          <p>
+            &copy; 2026 FinTrack Pro. Built by
+            <strong>Aakash Patil</strong>
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- App Entry Point (ES Module) -->
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
