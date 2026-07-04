@@ -242,6 +242,23 @@ a {
   animation: float 3s ease-in-out infinite;
 }
 
+.auth-logo-icon-svg,
+.logo-icon-svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.auth-logo-icon-svg {
+  margin: 0 auto 0.5rem;
+}
+
+.logo-icon-svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
 @keyframes float {
   0%,
   100% {
