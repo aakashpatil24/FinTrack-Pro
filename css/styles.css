@@ -1092,7 +1092,43 @@ select.form-input.currency-select {
   font-size: 0.9rem;
 }
 
-/* Delete Button */
+/* Action Buttons */
+.tx-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.btn-edit {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border: 1px solid #c7d2fe;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: all var(--ease);
+  white-space: nowrap;
+}
+
+body.dark .btn-edit {
+  background: rgba(129, 140, 248, 0.18);
+  color: #e0e7ff;
+  border-color: rgba(129, 140, 248, 0.35);
+}
+
+.btn-edit:hover {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+body.dark .btn-edit:hover {
+  background: var(--primary);
+  color: var(--text-on-dark);
+}
+
 .btn-delete {
   background: var(--expense-bg);
   color: var(--expense-dark);

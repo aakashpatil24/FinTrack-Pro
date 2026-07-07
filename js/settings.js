@@ -8,14 +8,14 @@ import {
   resetUserData,
   updateUserCurrency,
   updateUserName,
-} from './storage.js';
+} from "./storage.js";
 
 import {
   CATEGORIES,
   populateCurrencySelect,
   symbolFromCode,
   showAlert,
-} from './utils.js';
+} from "./utils.js";
 
 // ──────────────────────────────────────────────────
 // INIT — called by app.js after login
@@ -29,8 +29,8 @@ import {
  */
 export function initSettings(user, onCurrencyChange, onReset) {
   _onCurrencyChange = onCurrencyChange;
-  _onReset          = onReset;
-  _user             = user;
+  _onReset = onReset;
+  _user = user;
 
   loadProfileUI();
   loadCurrencyUI();
@@ -39,8 +39,8 @@ export function initSettings(user, onCurrencyChange, onReset) {
 }
 
 let _onCurrencyChange = null;
-let _onReset          = null;
-let _user             = null;
+let _onReset = null;
+let _user = null;
 
 // ──────────────────────────────────────────────────
 // PROFILE
@@ -48,16 +48,17 @@ let _user             = null;
 
 function loadProfileUI() {
   const settings = getSettings(_user.email);
-  document.getElementById('settings-name').value  = settings.name  ?? _user.username ?? '';
-  document.getElementById('settings-email').value = _user.email;
+  document.getElementById("settings-name").value =
+    settings.name ?? _user.username ?? "";
+  document.getElementById("settings-email").value = _user.email;
 }
 
-document.getElementById('btn-save-profile').addEventListener('click', () => {
+document.getElementById("btn-save-profile").addEventListener("click", () => {
   const user = getCurrentUser();
   if (!user) return;
 
-  const nameEl = document.getElementById('settings-name');
-  const name   = nameEl.value.trim();
+  const nameEl = document.getElementById("settings-name");
+  const name = nameEl.value.trim();
 
   if (!name) {
     nameEl.focus();
@@ -73,12 +74,12 @@ document.getElementById('btn-save-profile').addEventListener('click', () => {
   _user = updated;
 
   // Refresh navbar + welcome
-  import('./render.js').then(({ renderWelcome, renderNavUser }) => {
+  import("./render.js").then(({ renderWelcome, renderNavUser }) => {
     renderWelcome(name);
     renderNavUser(name);
   });
 
-  showToast('✅ Profile saved!');
+  showToast("✅ Profile saved!");
 });
 
 // ──────────────────────────────────────────────────
@@ -87,15 +88,15 @@ document.getElementById('btn-save-profile').addEventListener('click', () => {
 
 function loadCurrencyUI() {
   const settings = getSettings(_user.email);
-  const code     = settings.currency ?? _user.currency ?? 'USD';
-  populateCurrencySelect(document.getElementById('settings-currency'), code);
+  const code = settings.currency ?? _user.currency ?? "USD";
+  populateCurrencySelect(document.getElementById("settings-currency"), code);
 }
 
-document.getElementById('btn-save-currency').addEventListener('click', () => {
+document.getElementById("btn-save-currency").addEventListener("click", () => {
   const user = getCurrentUser();
   if (!user) return;
 
-  const code   = document.getElementById('settings-currency').value;
+  const code = document.getElementById("settings-currency").value;
   const symbol = symbolFromCode(code);
 
   saveSettings(user.email, { currency: code });
@@ -115,22 +116,24 @@ document.getElementById('btn-save-currency').addEventListener('click', () => {
 // ──────────────────────────────────────────────────
 
 function loadDarkModeUI() {
-  const settings  = getSettings(_user.email);
-  const isDark    = settings.darkMode ?? false;
-  const toggle    = document.getElementById('dark-mode-toggle');
-  toggle.checked  = isDark;
+  const settings = getSettings(_user.email);
+  const isDark = settings.darkMode ?? false;
+  const toggle = document.getElementById("dark-mode-toggle");
+  toggle.checked = isDark;
   applyDarkMode(isDark);
 }
 
-document.getElementById('dark-mode-toggle').addEventListener('change', function () {
-  const user = getCurrentUser();
-  if (!user) return;
-  applyDarkMode(this.checked);
-  saveSettings(user.email, { darkMode: this.checked });
-});
+document
+  .getElementById("dark-mode-toggle")
+  .addEventListener("change", function () {
+    const user = getCurrentUser();
+    if (!user) return;
+    applyDarkMode(this.checked);
+    saveSettings(user.email, { darkMode: this.checked });
+  });
 
 function applyDarkMode(enabled) {
-  document.body.classList.toggle('dark', enabled);
+  document.body.classList.toggle("dark", enabled);
 }
 
 /**
@@ -140,7 +143,7 @@ function applyDarkMode(enabled) {
 export function applyStoredDarkMode(user) {
   const settings = getSettings(user.email);
   applyDarkMode(settings.darkMode ?? false);
-  const toggle   = document.getElementById('dark-mode-toggle');
+  const toggle = document.getElementById("dark-mode-toggle");
   if (toggle) toggle.checked = settings.darkMode ?? false;
 }
 
@@ -149,18 +152,18 @@ export function applyStoredDarkMode(user) {
 // ──────────────────────────────────────────────────
 
 function loadLimitsUI() {
-  const user     = getCurrentUser();
+  const user = getCurrentUser();
   if (!user) return;
-  const limits   = getLimits(user.email);
+  const limits = getLimits(user.email);
   const settings = getSettings(user.email);
-  const symbol   = symbolFromCode(settings.currency ?? user.currency ?? 'USD');
-  const container = document.getElementById('limits-container');
-  container.innerHTML = '';
+  const symbol = symbolFromCode(settings.currency ?? user.currency ?? "USD");
+  const container = document.getElementById("limits-container");
+  container.innerHTML = "";
 
-  CATEGORIES.forEach(cat => {
-    const existing = limits[cat] ?? '';
-    const item     = document.createElement('div');
-    item.className = 'limit-item';
+  CATEGORIES.forEach((cat) => {
+    const existing = limits[cat] ?? "";
+    const item = document.createElement("div");
+    item.className = "limit-item";
     item.innerHTML = `
       <label class="limit-label">${cat}</label>
       <div class="limit-input-wrap">
@@ -179,14 +182,14 @@ function loadLimitsUI() {
   });
 }
 
-document.getElementById('btn-save-limits').addEventListener('click', () => {
+document.getElementById("btn-save-limits").addEventListener("click", () => {
   const user = getCurrentUser();
   if (!user) return;
 
-  const inputs = document.querySelectorAll('.limit-input');
+  const inputs = document.querySelectorAll(".limit-input");
   const limits = {};
 
-  inputs.forEach(input => {
+  inputs.forEach((input) => {
     const val = parseFloat(input.value);
     if (!isNaN(val) && val > 0) {
       limits[input.dataset.category] = val;
@@ -194,30 +197,33 @@ document.getElementById('btn-save-limits').addEventListener('click', () => {
   });
 
   saveLimits(user.email, limits);
-  showToast('✅ Spending limits saved!');
+  showToast("✅ Spending limits saved!");
 
   // Refresh the table so warning icons update
-  if (_onCurrencyChange) _onCurrencyChange(
-    symbolFromCode(getSettings(user.email).currency ?? user.currency ?? 'USD')
-  );
+  if (_onCurrencyChange)
+    _onCurrencyChange(
+      symbolFromCode(
+        getSettings(user.email).currency ?? user.currency ?? "USD",
+      ),
+    );
 });
 
 // ──────────────────────────────────────────────────
 // RESET
 // ──────────────────────────────────────────────────
 
-document.getElementById('btn-reset').addEventListener('click', () => {
+document.getElementById("btn-reset").addEventListener("click", () => {
   const user = getCurrentUser();
   if (!user) return;
 
   const confirmed = confirm(
-    '⚠️ This will permanently delete ALL your transactions, settings, and spending limits.\n\nYour login account will remain active.\n\nAre you sure?'
+    "⚠️ This will permanently delete ALL your transactions, settings, and spending limits.\n\nYour login account will remain active.\n\nAre you sure?",
   );
   if (!confirmed) return;
 
   resetUserData(user.email);
   if (_onReset) _onReset();
-  showToast('🗑️ All data has been reset.');
+  showToast("🗑️ All data has been reset.");
   loadLimitsUI();
 });
 
@@ -229,37 +235,37 @@ let _toastTimer = null;
 
 function showToast(message) {
   // Reuse existing toast or create one
-  let toast = document.getElementById('fintrack-toast');
+  let toast = document.getElementById("fintrack-toast");
   if (!toast) {
-    toast = document.createElement('div');
-    toast.id = 'fintrack-toast';
+    toast = document.createElement("div");
+    toast.id = "fintrack-toast";
     Object.assign(toast.style, {
-      position:       'fixed',
-      bottom:         '1.5rem',
-      right:          '1.5rem',
-      background:     '#1e293b',
-      color:          '#fff',
-      padding:        '0.75rem 1.25rem',
-      borderRadius:   '10px',
-      fontSize:       '0.875rem',
-      fontWeight:     '600',
-      fontFamily:     'Inter, sans-serif',
-      zIndex:         '9999',
-      boxShadow:      '0 8px 24px rgba(0,0,0,0.25)',
-      transform:      'translateY(0)',
-      transition:     'opacity 0.3s ease, transform 0.3s ease',
-      maxWidth:       '320px',
+      position: "fixed",
+      bottom: "1.5rem",
+      right: "1.5rem",
+      background: "#1e293b",
+      color: "#fff",
+      padding: "0.75rem 1.25rem",
+      borderRadius: "10px",
+      fontSize: "0.875rem",
+      fontWeight: "600",
+      fontFamily: "Inter, sans-serif",
+      zIndex: "9999",
+      boxShadow: "0 8px 24px rgba(0,0,0,0.25)",
+      transform: "translateY(0)",
+      transition: "opacity 0.3s ease, transform 0.3s ease",
+      maxWidth: "320px",
     });
     document.body.appendChild(toast);
   }
 
   toast.textContent = message;
-  toast.style.opacity   = '1';
-  toast.style.transform = 'translateY(0)';
+  toast.style.opacity = "1";
+  toast.style.transform = "translateY(0)";
 
   clearTimeout(_toastTimer);
   _toastTimer = setTimeout(() => {
-    toast.style.opacity   = '0';
-    toast.style.transform = 'translateY(8px)';
+    toast.style.opacity = "0";
+    toast.style.transform = "translateY(8px)";
   }, 3000);
 }

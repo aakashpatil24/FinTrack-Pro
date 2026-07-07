@@ -1,36 +1,36 @@
 /** All supported currencies */
 export const CURRENCIES = [
-  { code: 'USD', symbol: '$',  label: 'USD — US Dollar'        },
-  { code: 'EUR', symbol: '€',  label: 'EUR — Euro'             },
-  { code: 'GBP', symbol: '£',  label: 'GBP — British Pound'   },
-  { code: 'INR', symbol: '₹',  label: 'INR — Indian Rupee'    },
-  { code: 'JPY', symbol: '¥',  label: 'JPY — Japanese Yen'    },
-  { code: 'CAD', symbol: 'C$', label: 'CAD — Canadian Dollar' },
-  { code: 'AUD', symbol: 'A$', label: 'AUD — Australian Dollar'},
+  { code: "USD", symbol: "$", label: "USD — US Dollar" },
+  { code: "EUR", symbol: "€", label: "EUR — Euro" },
+  { code: "GBP", symbol: "£", label: "GBP — British Pound" },
+  { code: "INR", symbol: "₹", label: "INR — Indian Rupee" },
+  { code: "JPY", symbol: "¥", label: "JPY — Japanese Yen" },
+  { code: "CAD", symbol: "C$", label: "CAD — Canadian Dollar" },
+  { code: "AUD", symbol: "A$", label: "AUD — Australian Dollar" },
 ];
 
 /** All expense / income categories */
 export const CATEGORIES = [
-  'Food & Dining',
-  'Shopping',
-  'Recharge & Bills',
-  'Petrol & Auto',
-  'Utilities',
-  'Salary',
-  'Entertainment',
-  'Other',
+  "Food & Dining",
+  "Shopping",
+  "Recharge & Bills",
+  "Petrol & Auto",
+  "Utilities",
+  "Salary",
+  "Entertainment",
+  "Other",
 ];
 
 /** Emoji map for each category */
 const CATEGORY_EMOJI = {
-  'Food & Dining':   '🍔',
-  'Shopping':        '🛍️',
-  'Recharge & Bills':'📱',
-  'Petrol & Auto':   '⛽',
-  'Utilities':       '💡',
-  'Salary':          '💼',
-  'Entertainment':   '🎬',
-  'Other':           '📌',
+  "Food & Dining": "🍔",
+  Shopping: "🛍️",
+  "Recharge & Bills": "📱",
+  "Petrol & Auto": "⛽",
+  Utilities: "💡",
+  Salary: "💼",
+  Entertainment: "🎬",
+  Other: "📌",
 };
 
 /**
@@ -40,7 +40,7 @@ const CATEGORY_EMOJI = {
  * @returns {string}
  */
 export function categoryEmoji(category) {
-  return CATEGORY_EMOJI[category] ?? '📌';
+  return CATEGORY_EMOJI[category] ?? "📌";
 }
 
 /**
@@ -60,9 +60,9 @@ export function generateId() {
  * @returns {string}
  */
 export function formatCurrency(amount, symbol) {
-  const abs    = Math.abs(amount);
-  const sign   = amount < 0 ? '-' : '';
-  const formatted = abs.toLocaleString('en-US', {
+  const abs = Math.abs(amount);
+  const sign = amount < 0 ? "-" : "";
+  const formatted = abs.toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -76,7 +76,7 @@ export function formatCurrency(amount, symbol) {
  * @returns {string}
  */
 export function symbolFromCode(code) {
-  return CURRENCIES.find(c => c.code === code)?.symbol ?? code;
+  return CURRENCIES.find((c) => c.code === code)?.symbol ?? code;
 }
 
 /**
@@ -85,11 +85,15 @@ export function symbolFromCode(code) {
  * @returns {string}
  */
 export function formatDate(dateStr) {
-  if (!dateStr) return '—';
+  if (!dateStr) return "—";
   // Parse as UTC to avoid timezone-shift issues
-  const [y, m, d] = dateStr.split('-').map(Number);
+  const [y, m, d] = dateStr.split("-").map(Number);
   const date = new Date(y, m - 1, d);
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 }
 
 /**
@@ -98,7 +102,7 @@ export function formatDate(dateStr) {
  * @returns {string}
  */
 export function yearMonth(dateStr) {
-  return dateStr ? dateStr.slice(0, 7) : '';
+  return dateStr ? dateStr.slice(0, 7) : "";
 }
 
 /**
@@ -107,10 +111,10 @@ export function yearMonth(dateStr) {
  * @returns {string}
  */
 export function formatMonthLabel(ym) {
-  if (!ym) return '';
-  const [y, m] = ym.split('-').map(Number);
-  const date   = new Date(y, m - 1, 1);
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+  if (!ym) return "";
+  const [y, m] = ym.split("-").map(Number);
+  const date = new Date(y, m - 1, 1);
+  return date.toLocaleDateString("en-US", { year: "numeric", month: "long" });
 }
 
 /**
@@ -119,9 +123,9 @@ export function formatMonthLabel(ym) {
  */
 export function todayISO() {
   const now = new Date();
-  const y   = now.getFullYear();
-  const m   = String(now.getMonth() + 1).padStart(2, '0');
-  const d   = String(now.getDate()).padStart(2, '0');
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
 
@@ -131,11 +135,11 @@ export function todayISO() {
  * @param {string}            selectedCode
  */
 export function populateCurrencySelect(selectEl, selectedCode) {
-  selectEl.innerHTML = '';
+  selectEl.innerHTML = "";
   CURRENCIES.forEach(({ code, label }) => {
-    const opt      = document.createElement('option');
-    opt.value      = code;
-    opt.textContent= label;
+    const opt = document.createElement("option");
+    opt.value = code;
+    opt.textContent = label;
     if (code === selectedCode) opt.selected = true;
     selectEl.appendChild(opt);
   });
@@ -149,7 +153,7 @@ export function populateCurrencySelect(selectEl, selectedCode) {
  */
 export function showAlert(el, message, ms = 3500) {
   el.textContent = message;
-  el.classList.remove('hidden');
+  el.classList.remove("hidden");
   clearTimeout(el._hideTimer);
-  el._hideTimer = setTimeout(() => el.classList.add('hidden'), ms);
+  el._hideTimer = setTimeout(() => el.classList.add("hidden"), ms);
 }

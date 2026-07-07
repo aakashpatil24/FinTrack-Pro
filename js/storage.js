@@ -1,10 +1,10 @@
 // ── Key builders ────────────────────────────────
 const KEYS = {
-  registeredUsers : 'registeredUsers',
-  currentUser     : 'fintrack_currentUser',
-  transactions    : email => `fintrack_transactions_${email}`,
-  settings        : email => `fintrack_settings_${email}`,
-  limits          : email => `fintrack_limits_${email}`,
+  registeredUsers: "registeredUsers",
+  currentUser: "fintrack_currentUser",
+  transactions: (email) => `fintrack_transactions_${email}`,
+  settings: (email) => `fintrack_settings_${email}`,
+  limits: (email) => `fintrack_limits_${email}`,
 };
 
 // ──────────────────────────────────────────────────
@@ -47,9 +47,11 @@ export function registerUser(user) {
  * @returns {object|null}
  */
 export function findUserByEmail(email) {
-  return getRegisteredUsers().find(
-    u => u.email.toLowerCase() === email.trim().toLowerCase()
-  ) ?? null;
+  return (
+    getRegisteredUsers().find(
+      (u) => u.email.toLowerCase() === email.trim().toLowerCase(),
+    ) ?? null
+  );
 }
 
 /**
@@ -59,7 +61,9 @@ export function findUserByEmail(email) {
  */
 export function updateUserCurrency(email, currencyCode) {
   const users = getRegisteredUsers();
-  const idx   = users.findIndex(u => u.email.toLowerCase() === email.toLowerCase());
+  const idx = users.findIndex(
+    (u) => u.email.toLowerCase() === email.toLowerCase(),
+  );
   if (idx !== -1) {
     users[idx].currency = currencyCode;
     saveRegisteredUsers(users);
@@ -73,7 +77,9 @@ export function updateUserCurrency(email, currencyCode) {
  */
 export function updateUserName(email, name) {
   const users = getRegisteredUsers();
-  const idx   = users.findIndex(u => u.email.toLowerCase() === email.toLowerCase());
+  const idx = users.findIndex(
+    (u) => u.email.toLowerCase() === email.toLowerCase(),
+  );
   if (idx !== -1) {
     users[idx].username = name;
     saveRegisteredUsers(users);
@@ -161,7 +167,10 @@ export function getSettings(email) {
  */
 export function saveSettings(email, patch) {
   const current = getSettings(email);
-  localStorage.setItem(KEYS.settings(email), JSON.stringify({ ...current, ...patch }));
+  localStorage.setItem(
+    KEYS.settings(email),
+    JSON.stringify({ ...current, ...patch }),
+  );
 }
 
 // ──────────────────────────────────────────────────

@@ -2,9 +2,9 @@ import {
   getTransactions,
   saveTransactions,
   getCurrentUser,
-} from './storage.js';
+} from "./storage.js";
 
-import { generateId, todayISO } from './utils.js';
+import { generateId, todayISO } from "./utils.js";
 
 // ──────────────────────────────────────────────────
 // READ
@@ -31,46 +31,114 @@ export function loadTransactions() {
  * @param {{type, description, amount, date, category, recurring}} fields
  * @returns {{ ok: boolean, message?: string }}
  */
-export function addTransaction({ type, description, amount, date, category, recurring }) {
+export function addTransaction({
+  type,
+  description,
+  amount,
+  date,
+  category,
+  recurring,
+}) {
   // --- Validation ---
-  if (!type || !['income', 'expense'].includes(type)) {
-    return { ok: false, message: '⚠️ Please select a transaction type.' };
+  if (!type || !["income", "expense"].includes(type)) {
+    return { ok: false, message: "⚠️ Please select a transaction type." };
   }
   if (!description.trim()) {
-    return { ok: false, message: '⚠️ Description cannot be empty.' };
+    return { ok: false, message: "⚠️ Description cannot be empty." };
   }
   const parsedAmount = parseFloat(amount);
   if (isNaN(parsedAmount) || parsedAmount <= 0) {
-    return { ok: false, message: '⚠️ Please enter a valid amount greater than zero.' };
+    return {
+      ok: false,
+      message: "⚠️ Please enter a valid amount greater than zero.",
+    };
   }
   if (!date) {
-    return { ok: false, message: '⚠️ Please select a date.' };
+    return { ok: false, message: "⚠️ Please select a date." };
   }
   if (!category) {
-    return { ok: false, message: '⚠️ Please select a category.' };
+    return { ok: false, message: "⚠️ Please select a category." };
   }
 
   // --- Build & save ---
   const user = getCurrentUser();
-  if (!user) return { ok: false, message: '⚠️ No active session. Please log in.' };
+  if (!user)
+    return { ok: false, message: "⚠️ No active session. Please log in." };
 
   const list = getTransactions(user.email);
 
   const tx = {
-    id:          generateId(),
+    id: generateId(),
     type,
     description: description.trim(),
-    amount:      parsedAmount,
+    amount: parsedAmount,
     date,
     category,
-    recurring:   Boolean(recurring),
-    createdAt:   Date.now(),
+    recurring: Boolean(recurring),
+    createdAt: Date.now(),
   };
 
   list.push(tx);
   saveTransactions(user.email, list);
 
   return { ok: true, transaction: tx };
+}
+
+/**
+ * Update an existing transaction by its ID.
+ * @param {string} id
+ * @param {{type, description, amount, date, category, recurring}} fields
+ * @returns {{ ok: boolean, message?: string }}
+ */
+export function updateTransaction(
+  id,
+  { type, description, amount, date, category, recurring },
+) {
+  if (!type || !["income", "expense"].includes(type)) {
+    return { ok: false, message: "⚠️ Please select a transaction type." };
+  }
+  if (!description.trim()) {
+    return { ok: false, message: "⚠️ Description cannot be empty." };
+  }
+  const parsedAmount = parseFloat(amount);
+  if (isNaN(parsedAmount) || parsedAmount <= 0) {
+    return {
+      ok: false,
+      message: "⚠️ Please enter a valid amount greater than zero.",
+    };
+  }
+  if (!date) {
+    return { ok: false, message: "⚠️ Please select a date." };
+  }
+  if (!category) {
+    return { ok: false, message: "⚠️ Please select a category." };
+  }
+
+  const user = getCurrentUser();
+  if (!user)
+    return { ok: false, message: "⚠️ No active session. Please log in." };
+
+  const list = getTransactions(user.email);
+  const index = list.findIndex((tx) => tx.id === id);
+  if (index === -1) {
+    return { ok: false, message: "⚠️ Transaction not found." };
+  }
+
+  const updatedTx = {
+    ...list[index],
+    type,
+    description: description.trim(),
+    amount: parsedAmount,
+    date,
+    category,
+    recurring: Boolean(recurring),
+    updatedAt: Date.now(),
+  };
+
+  list[index] = updatedTx;
+  saveTransactions(user.email, list);
+
+  return { ok: true, transaction: updatedTx };
 }
 
 // ──────────────────────────────────────────────────
@@ -86,8 +154,8 @@ export function deleteTransaction(id) {
   const user = getCurrentUser();
   if (!user) return false;
 
-  const list    = getTransactions(user.email);
-  const filtered = list.filter(tx => tx.id !== id);
+  const list = getTransactions(user.email);
+  const filtered = list.filter((tx) => tx.id !== id);
 
   if (filtered.length === list.length) return false; // not found
 
@@ -105,19 +173,19 @@ export function deleteTransaction(id) {
  * @returns {{ income: number, expense: number, balance: number, count: number }}
  */
 export function calcTotals(transactions) {
-  let income  = 0;
+  let income = 0;
   let expense = 0;
 
   for (const tx of transactions) {
-    if (tx.type === 'income')  income  += tx.amount;
-    if (tx.type === 'expense') expense += tx.amount;
+    if (tx.type === "income") income += tx.amount;
+    if (tx.type === "expense") expense += tx.amount;
   }
 
   return {
     income,
     expense,
     balance: income - expense,
-    count:   transactions.length,
+    count: transactions.length,
   };
 }
 
@@ -134,17 +202,17 @@ export function applyRecurringTransactions() {
   const user = getCurrentUser();
   if (!user) return;
 
-  const now       = new Date();
-  const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const today     = todayISO();
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const today = todayISO();
 
-  const list      = getTransactions(user.email);
+  const list = getTransactions(user.email);
 
   // Find all recurring templates (from any previous month)
-  const recurring = list.filter(tx => tx.recurring);
+  const recurring = list.filter((tx) => tx.recurring);
 
   // Which ones already exist this month?
-  const thisMonthTxs = list.filter(tx => tx.date.startsWith(thisMonth));
+  const thisMonthTxs = list.filter((tx) => tx.date.startsWith(thisMonth));
 
   let added = false;
 
@@ -154,24 +222,24 @@ export function applyRecurringTransactions() {
 
     // Check if a recurring copy of this template already exists this month
     const alreadyExists = thisMonthTxs.some(
-      tx =>
+      (tx) =>
         tx.recurring &&
         tx.description === template.description &&
-        tx.amount      === template.amount      &&
-        tx.category    === template.category    &&
-        tx.type        === template.type
+        tx.amount === template.amount &&
+        tx.category === template.category &&
+        tx.type === template.type,
     );
 
     if (!alreadyExists) {
       list.push({
-        id:          generateId(),
-        type:        template.type,
+        id: generateId(),
+        type: template.type,
         description: template.description,
-        amount:      template.amount,
-        date:        today,
-        category:    template.category,
-        recurring:   true,
-        createdAt:   Date.now(),
+        amount: template.amount,
+        date: today,
+        category: template.category,
+        recurring: true,
+        createdAt: Date.now(),
         autoGenerated: true,
       });
       added = true;
@@ -192,18 +260,19 @@ export function applyRecurringTransactions() {
  * @param {string} searchQuery
  * @returns {Array}
  */
-export function filterTransactions(list, typeFilter = 'all', searchQuery = '') {
+export function filterTransactions(list, typeFilter = "all", searchQuery = "") {
   let result = list;
 
-  if (typeFilter !== 'all') {
-    result = result.filter(tx => tx.type === typeFilter);
+  if (typeFilter !== "all") {
+    result = result.filter((tx) => tx.type === typeFilter);
   }
 
   const q = searchQuery.trim().toLowerCase();
   if (q) {
-    result = result.filter(tx =>
-      tx.description.toLowerCase().includes(q) ||
-      tx.category.toLowerCase().includes(q)
+    result = result.filter(
+      (tx) =>
+        tx.description.toLowerCase().includes(q) ||
+        tx.category.toLowerCase().includes(q),
     );
   }
 
@@ -229,13 +298,14 @@ export function groupByMonth(list) {
 
   for (const tx of list) {
     const ym = tx.date.slice(0, 7);
-    if (!map[ym]) map[ym] = { month: ym, transactions: [], income: 0, expense: 0 };
+    if (!map[ym])
+      map[ym] = { month: ym, transactions: [], income: 0, expense: 0 };
     map[ym].transactions.push(tx);
-    if (tx.type === 'income')  map[ym].income  += tx.amount;
-    if (tx.type === 'expense') map[ym].expense += tx.amount;
+    if (tx.type === "income") map[ym].income += tx.amount;
+    if (tx.type === "expense") map[ym].expense += tx.amount;
   }
 
   return Object.values(map)
-    .map(g => ({ ...g, balance: g.income - g.expense }))
+    .map((g) => ({ ...g, balance: g.income - g.expense }))
     .sort((a, b) => b.month.localeCompare(a.month));
 }

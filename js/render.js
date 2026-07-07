@@ -4,19 +4,23 @@ import {
   formatMonthLabel,
   categoryEmoji,
   symbolFromCode,
-} from './utils.js';
+} from "./utils.js";
 
-import { calcTotals, filterTransactions, groupByMonth } from './transactions.js';
-import { getLimits } from './storage.js';
+import {
+  calcTotals,
+  filterTransactions,
+  groupByMonth,
+} from "./transactions.js";
+import { getLimits } from "./storage.js";
 
 // ── Shared state (set by app.js via setRenderState) ──
-let _user   = null;
-let _symbol = '$';
-let _filter = 'all';
-let _search = '';
+let _user = null;
+let _symbol = "$";
+let _filter = "all";
+let _search = "";
 
 export function setRenderState({ user, symbol, filter, search }) {
-  if (user   !== undefined) _user   = user;
+  if (user !== undefined) _user = user;
   if (symbol !== undefined) _symbol = symbol;
   if (filter !== undefined) _filter = filter;
   if (search !== undefined) _search = search;
@@ -37,20 +41,18 @@ export function getRenderState() {
 export function renderCards(transactions) {
   const { income, expense, balance, count } = calcTotals(transactions);
 
-  const balEl  = document.getElementById('stat-balance');
-  const incEl  = document.getElementById('stat-income');
-  const expEl  = document.getElementById('stat-expense');
-  const cntEl  = document.getElementById('stat-count');
+  const balEl = document.getElementById("stat-balance");
+  const incEl = document.getElementById("stat-income");
+  const expEl = document.getElementById("stat-expense");
+  const cntEl = document.getElementById("stat-count");
 
   balEl.textContent = formatCurrency(balance, _symbol);
-  incEl.textContent = formatCurrency(income,  _symbol);
+  incEl.textContent = formatCurrency(income, _symbol);
   expEl.textContent = formatCurrency(expense, _symbol);
   cntEl.textContent = count;
 
   // Color the balance card value
-  balEl.style.color = balance >= 0
-    ? 'var(--income)'
-    : 'var(--expense)';
+  balEl.style.color = balance >= 0 ? "var(--income)" : "var(--expense)";
 }
 
 // ──────────────────────────────────────────────────
@@ -62,10 +64,10 @@ export function renderCards(transactions) {
  * @param {number} count
  */
 export function renderBadge(count) {
-  const badge = document.getElementById('nav-badge');
+  const badge = document.getElementById("nav-badge");
   if (!badge) return;
-  badge.textContent = count > 99 ? '99+' : count;
-  badge.classList.toggle('hidden', count === 0);
+  badge.textContent = count > 99 ? "99+" : count;
+  badge.classList.toggle("hidden", count === 0);
 }
 
 // ──────────────────────────────────────────────────
@@ -76,42 +78,45 @@ export function renderBadge(count) {
  * Rebuild the transaction table rows.
  * @param {Array}    transactions  Full unfiltered list
  * @param {function} onDelete      Callback(id) when delete clicked
+ * @param {function} onEdit        Callback(tx) when edit clicked
  */
-export function renderTable(transactions, onDelete) {
-  const tbody  = document.getElementById('transaction-tbody');
+export function renderTable(transactions, onDelete, onEdit = () => {}) {
+  const tbody = document.getElementById("transaction-tbody");
   const limits = _user ? getLimits(_user.email) : {};
 
   // Build monthly expense totals to check limits
   const monthlyExpense = buildMonthlyExpense(transactions);
 
   const filtered = filterTransactions(transactions, _filter, _search);
-  tbody.innerHTML = '';
+  tbody.innerHTML = "";
 
   if (filtered.length === 0) {
-    const row = document.createElement('tr');
+    const row = document.createElement("tr");
     row.innerHTML = `
       <td colspan="6" class="table-empty">
-        <span class="table-empty-icon">${_search ? '🔍' : '💸'}</span>
-        ${_search
-          ? `No transactions match "<strong>${escHtml(_search)}</strong>"`
-          : 'No transactions yet. Click <strong>Add Transaction</strong> to get started!'}
+        <span class="table-empty-icon">${_search ? "🔍" : "💸"}</span>
+        ${
+          _search
+            ? `No transactions match "<strong>${escHtml(_search)}</strong>"`
+            : "No transactions yet. Click <strong>Add Transaction</strong> to get started!"
+        }
       </td>`;
     tbody.appendChild(row);
     return;
   }
 
-  filtered.forEach(tx => {
-    const row      = document.createElement('tr');
-    const isIncome = tx.type === 'income';
-    const emoji    = categoryEmoji(tx.category);
-    const ym       = tx.date.slice(0, 7);
+  filtered.forEach((tx) => {
+    const row = document.createElement("tr");
+    const isIncome = tx.type === "income";
+    const emoji = categoryEmoji(tx.category);
+    const ym = tx.date.slice(0, 7);
 
     // Check limit
-    const limit        = limits[tx.category];
-    const monthSpend   = monthlyExpense[ym]?.[tx.category] ?? 0;
+    const limit = limits[tx.category];
+    const monthSpend = monthlyExpense[ym]?.[tx.category] ?? 0;
     const limitExceeded = !isIncome && limit && monthSpend > limit;
 
-    const amountStr = `${isIncome ? '+' : '-'}${formatCurrency(tx.amount, _symbol)}`;
+    const amountStr = `${isIncome ? "+" : "-"}${formatCurrency(tx.amount, _symbol)}`;
 
     row.innerHTML = `
       <td class="tx-date">${formatDate(tx.date)}</td>
@@ -119,29 +124,36 @@ export function renderTable(transactions, onDelete) {
         <span class="tx-desc" title="${escHtml(tx.description)}">
           ${escHtml(tx.description)}
         </span>
-        ${tx.recurring ? '<span class="tx-recurring-tag">🔄 Recurring</span>' : ''}
-        ${tx.autoGenerated ? '<span class="tx-recurring-tag">⚡ Auto</span>' : ''}
+        ${tx.recurring ? '<span class="tx-recurring-tag">🔄 Recurring</span>' : ""}
+        ${tx.autoGenerated ? '<span class="tx-recurring-tag">⚡ Auto</span>' : ""}
       </td>
       <td>
         <span class="tx-category-pill">
           ${emoji} ${escHtml(tx.category)}
-          ${limitExceeded ? '<span class="tx-limit-warn" title="Spending limit exceeded!">⚠️</span>' : ''}
+          ${limitExceeded ? '<span class="tx-limit-warn" title="Spending limit exceeded!">⚠️</span>' : ""}
         </span>
       </td>
-      <td class="tx-amount ${isIncome ? 'income-text' : 'expense-text'}">${amountStr}</td>
+      <td class="tx-amount ${isIncome ? "income-text" : "expense-text"}">${amountStr}</td>
       <td>
-        <span class="tx-type-badge ${isIncome ? 'badge-income' : 'badge-expense'}">
-          ${isIncome ? '📈 Income' : '📉 Expense'}
+        <span class="tx-type-badge ${isIncome ? "badge-income" : "badge-expense"}">
+          ${isIncome ? "📈 Income" : "📉 Expense"}
         </span>
       </td>
       <td>
-        <button class="btn-delete" data-id="${tx.id}" aria-label="Delete transaction">
-          🗑️ Delete
-        </button>
+        <div class="tx-actions">
+          <button class="btn-edit" data-id="${tx.id}" aria-label="Edit transaction">
+            ✏️ Edit
+          </button>
+          <button class="btn-delete" data-id="${tx.id}" aria-label="Delete transaction">
+            🗑️ Delete
+          </button>
+        </div>
       </td>`;
 
-    // Attach delete listener
-    row.querySelector('.btn-delete').addEventListener('click', () => onDelete(tx.id));
+    row.querySelector(".btn-edit").addEventListener("click", () => onEdit(tx));
+    row
+      .querySelector(".btn-delete")
+      .addEventListener("click", () => onDelete(tx.id));
     tbody.appendChild(row);
   });
 }
@@ -155,9 +167,9 @@ export function renderTable(transactions, onDelete) {
  * @param {Array} transactions
  */
 export function renderMonthly(transactions) {
-  const container = document.getElementById('monthly-summary');
-  const groups    = groupByMonth(transactions);
-  container.innerHTML = '';
+  const container = document.getElementById("monthly-summary");
+  const groups = groupByMonth(transactions);
+  container.innerHTML = "";
 
   if (groups.length === 0) {
     container.innerHTML = `
@@ -170,18 +182,25 @@ export function renderMonthly(transactions) {
     return;
   }
 
-  groups.forEach(group => {
+  groups.forEach((group) => {
     const label = formatMonthLabel(group.month);
-    const savingRate = group.income > 0
-      ? Math.max(0, Math.min(100, ((group.income - group.expense) / group.income) * 100))
-      : 0;
+    const savingRate =
+      group.income > 0
+        ? Math.max(
+            0,
+            Math.min(
+              100,
+              ((group.income - group.expense) / group.income) * 100,
+            ),
+          )
+        : 0;
 
-    const card = document.createElement('div');
-    card.className = 'month-card';
+    const card = document.createElement("div");
+    card.className = "month-card";
     card.innerHTML = `
       <div class="month-card-header">
         <span class="month-card-title">📅 ${label}</span>
-        <span class="month-card-count">${group.transactions.length} transaction${group.transactions.length !== 1 ? 's' : ''}</span>
+        <span class="month-card-count">${group.transactions.length} transaction${group.transactions.length !== 1 ? "s" : ""}</span>
       </div>
       <div class="month-card-body">
         <div class="month-stat-row">
@@ -198,13 +217,15 @@ export function renderMonthly(transactions) {
         </div>
         <div class="month-progress-bar">
           <div class="month-progress-fill expense-fill" style="width:${
-            group.income > 0 ? Math.min(100, (group.expense / group.income) * 100) : 100
+            group.income > 0
+              ? Math.min(100, (group.expense / group.income) * 100)
+              : 100
           }%"></div>
         </div>
 
         <div class="month-stat-row" style="margin-top:0.5rem">
-          <span class="month-stat-label">${group.balance >= 0 ? '💰 Savings' : '⚠️ Deficit'}</span>
-          <span class="month-stat-value ${group.balance >= 0 ? 'income-text' : 'expense-text'}">
+          <span class="month-stat-label">${group.balance >= 0 ? "💰 Savings" : "⚠️ Deficit"}</span>
+          <span class="month-stat-value ${group.balance >= 0 ? "income-text" : "expense-text"}">
             ${formatCurrency(group.balance, _symbol)}
           </span>
         </div>
@@ -224,9 +245,10 @@ export function renderMonthly(transactions) {
 // ──────────────────────────────────────────────────
 
 export function renderWelcome(name) {
-  const el   = document.getElementById('welcome-msg');
+  const el = document.getElementById("welcome-msg");
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const greeting =
+    hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   el.textContent = `${greeting}, ${name}! 👋`;
 }
 
@@ -235,7 +257,7 @@ export function renderWelcome(name) {
 // ──────────────────────────────────────────────────
 
 export function renderNavUser(name) {
-  const el = document.getElementById('nav-username');
+  const el = document.getElementById("nav-username");
   if (el) el.textContent = name;
 }
 
@@ -252,7 +274,7 @@ export function renderNavUser(name) {
 function buildMonthlyExpense(transactions) {
   const map = {};
   for (const tx of transactions) {
-    if (tx.type !== 'expense') continue;
+    if (tx.type !== "expense") continue;
     const ym = tx.date.slice(0, 7);
     if (!map[ym]) map[ym] = {};
     map[ym][tx.category] = (map[ym][tx.category] ?? 0) + tx.amount;
@@ -267,8 +289,8 @@ function buildMonthlyExpense(transactions) {
  */
 function escHtml(str) {
   return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
