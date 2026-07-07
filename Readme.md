@@ -54,13 +54,14 @@ Data persists via `localStorage`. Built with plain HTML, CSS & JS (ES Modules).
 
 ### 💸 Transactions
 
-| Feature     | Details                                       |
-| ----------- | --------------------------------------------- |
-| Add         | Type · Description · Amount · Date · Category |
-| Delete      | One click · confirmation required             |
-| Live Totals | Balance · Income · Expense update instantly   |
-| Recurring   | Auto-duplicates every month                   |
-| Validation  | All fields checked before saving              |
+| Feature     | Details                                                     |
+| ----------- | ----------------------------------------------------------- |
+| Add         | Type · Description · Amount · Date · Category               |
+| Delete      | One click · confirmation required                           |
+| Edit        | User can edit Type · Description · Amount · Date · Category |
+| Live Totals | Balance · Income · Expense update instantly                 |
+| Recurring   | Auto-duplicates every month                                 |
+| Validation  | All fields checked before saving                            |
 
 ---
 
