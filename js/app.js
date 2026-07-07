@@ -73,7 +73,10 @@ const typeBtns = document.querySelectorAll(".type-btn");
 let editingTransactionId = null;
 
 function openModal(transaction = null) {
-  editingTransactionId = transaction?.id ?? null;
+  const isEditing = Boolean(
+    transaction && typeof transaction === "object" && "id" in transaction,
+  );
+  editingTransactionId = isEditing ? transaction.id : null;
 
   // Pre-set today's date
   document.getElementById("tx-date").value = todayISO();
@@ -90,7 +93,7 @@ function openModal(transaction = null) {
   const modalTitle = document.getElementById("modal-title");
   const submitBtn = txForm.querySelector('button[type="submit"]');
 
-  if (transaction) {
+  if (isEditing) {
     setTxType(transaction.type);
     document.getElementById("tx-description").value = transaction.description;
     document.getElementById("tx-amount").value = transaction.amount;
